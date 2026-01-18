@@ -1,4 +1,4 @@
-#Educacion
+# Educacion
 Proyecto creado en react
 Curso: Aplicacion para el servidor web
 Integrantes: 
