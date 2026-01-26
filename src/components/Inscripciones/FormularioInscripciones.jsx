@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { SoloLetras, SoloNumeros } from '../utils/validaciones';
+import { SoloLetras, SoloNumeros } from '../../utils/validaciones';
 const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notificacion }) => {
   
   // 1. Estado inicial del formulario

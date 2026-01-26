@@ -1,8 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { urlApi } from "../services/apirest";
+import { urlApi } from "../../services/apirest";
 import axios from "axios";
 import FormularioInscripciones from "./FormularioInscripciones";
+import { confirm } from '../../utils/Confirmation';
+
 
 class DatosInscripciones extends React.Component {
   state = {
@@ -51,6 +53,8 @@ class DatosInscripciones extends React.Component {
     this.listarInscripciones();
     this.cerrarModal();
   }
+
+  
 
   listarInscripciones = () => {
     let url = urlApi + "inscripciones?page=" + this.state.paginaActual + "&limit=" + this.state.limite + "&cadena=" + this.state.busqueda;
@@ -105,6 +109,23 @@ class DatosInscripciones extends React.Component {
     }
   }
 
+  eliminarInscripcion  = async (id, nombre_estudiante) => {
+    const {notificacion} = this.props;
+    if (await confirm("¿Estás seguro de eliminar a " + nombre_estudiante + "?")) {
+      let url = urlApi + "inscripciones/" + id;
+      axios
+      .delete(url, {headers: {'Authorization': `Bearer ${this.state.token}`}})
+      .then(response => {
+        notificacion("Inscripcion eliminada correctamente", "success");
+        this.listarInscripciones();
+
+      }).catch(err => {
+        //notificacion("Error al eliminar la inscripcion", "error");
+        notificacion(err.response.data.message || 'Error al eliminar'+ err);
+
+      })
+    }
+  }
 
   registros = () => {
     return this.state.inscripciones.map((inscripcion, index) => {
@@ -119,7 +140,7 @@ class DatosInscripciones extends React.Component {
           <td>{inscripcion.observacion}</td>
           <td>
             <button className="btn btn-primary btn-sm me-2" onClick={() => this.mostrarModalEditar(inscripcion)}><i className="bi bi-pencil-square" ></i> Editar</button>
-            <button className="btn btn-danger btn-sm"><i className="bi bi-trash"></i> Eliminar</button>
+            <button className="btn btn-danger btn-sm" onClick={() => this.eliminarInscripcion(inscripcion.id, inscripcion.nombre_estudiante)}><i className="bi bi-trash"></i> Eliminar</button>
           </td>
         </tr>
       )

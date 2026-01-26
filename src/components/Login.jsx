@@ -33,7 +33,7 @@ class Login extends React.Component {
             .then(response => {
                 if (response.data.message === "Login exitoso") {
                     localStorage.setItem("token", response.data.token);
-                    this.props.navigate('/Inscripciones');
+                    this.props.navigate('/Dashboard');
                 }else{
                     this.setState({
                         error: true,
