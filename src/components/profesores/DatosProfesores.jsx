@@ -4,7 +4,6 @@ import { urlApi } from "../../services/apirest.js";
 import axios from "axios";
 import FormularioProfesores from "./FormularioProfesores";
 import { confirm } from "../../utils/Confirmation.js";
-import Header from "../Header.jsx";
 
 class DatosProfesores extends React.Component {
   state = {
@@ -15,10 +14,10 @@ class DatosProfesores extends React.Component {
     token: localStorage.getItem("token"),
     totalPaginas: 0,
     mostrarModal: false,
-    profesoresSelect: null,    
+    profesoresSelect: null,
   }
 
-    tableStyles = {
+  tableStyles = {
     width: '100%',
     textAlign: 'center',
     margin: '0 auto',
@@ -34,7 +33,7 @@ class DatosProfesores extends React.Component {
 
   componentDidMount() {
     this.listarProfesores();
-  }  
+  }
 
   mostrarModalNuevo = () => {
     this.setState({
@@ -64,40 +63,40 @@ class DatosProfesores extends React.Component {
 
   listarProfesores = () => {
     let url = urlApi + "profesores?page=" + this.state.paginaActual + "&limit=" + this.state.limite + "&cadena=" + this.state.busqueda;
-    axios.get(url, {headers: {'Authorization': `Bearer ${this.state.token}`}})
-    .then(response => {
-      this.setState({
-        profesores: response.data.data,
-        totalPaginas: response.data.totalPages
+    axios.get(url, { headers: { 'Authorization': `Bearer ${this.state.token}` } })
+      .then(response => {
+        this.setState({
+          profesores: response.data.data,
+          totalPaginas: response.data.totalPages
 
+        })
+      }).catch(error => {
+        console.log(error);
       })
-    }).catch(error => {
-      console.log(error);
-    })
   }
 
 
   PaginaSiguiente = () => {
-    
+
     if (this.state.paginaActual < this.state.totalPaginas) {
       this.setState({
         paginaActual: this.state.paginaActual + 1
-    }, ()=>{
-      this.listarProfesores();
-    })
+      }, () => {
+        this.listarProfesores();
+      })
     }
   }
 
-  buscarTexto = async e =>{
+  buscarTexto = async e => {
 
-    if (e.charCode === 13){
+    if (e.charCode === 13) {
 
-        this.setState({
-          paginaActual: 1,
-          busqueda: e.target.value,
-        }, ()=>{
-          this.listarProfesores();
-        })
+      this.setState({
+        paginaActual: 1,
+        busqueda: e.target.value,
+      }, () => {
+        this.listarProfesores();
+      })
     }
   }
 
@@ -105,7 +104,7 @@ class DatosProfesores extends React.Component {
     if (this.state.paginaActual > 1) {
       this.setState({
         paginaActual: this.state.paginaActual - 1
-      }, ()=>{
+      }, () => {
         this.listarProfesores();
       })
     }
@@ -121,11 +120,24 @@ class DatosProfesores extends React.Component {
           <td style={this.tableCell}>{profesor.apellido}</td>
           <td style={this.tableCell}>{profesor.telefono}</td>
           <td style={this.tableCell}>{profesor.correo}</td>
+
+
           <td style={this.tableCell}>
-            <button className="btn btn-primary btn-sm me-2" onClick={() => 
-                this.mostrarModalEditar(profesor)}>
-                <i className="bi bi-pencil-square" ></i> Editar</button>
-            <button className="btn btn-danger btn-sm" onClick={() => this.eliminarProfesor(profesor.id, profesor.nombre)}><i className="bi bi-trash"></i> Eliminar </button>
+            <button className="btn btn-sm me-2" style={{ background: 'transparent', border: 'none' }}
+              onClick={() => this.mostrarModalEditar(profesor)}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                <path d="M11.192 17.966c-3.242 -.28 -5.972 -2.269 -8.192 -5.966c2.4 -4 5.4 -6 9 -6c3.326 0 6.14 1.707 8.442 5.122" />
+                <path d="M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39z" />
+              </svg>
+            </button>
+            <button className="btn btn-sm" style={{ background: 'transparent', border: 'none', color: 'red' }}
+              onClick={() => this.eliminarProfesor(profesor.id, profesor.nombre)}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007h16z" />
+                <path d="M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005h4z" />
+              </svg>
+            </button>
           </td>
         </tr>
       )
@@ -133,21 +145,21 @@ class DatosProfesores extends React.Component {
   }
 
   eliminarProfesor = async (id, nombre) => {
-    const {notificacion} = this.props;
-    if(await confirm(`¿Estás seguro de eliminar el profesor ${nombre}?`)) {
+    const { notificacion } = this.props;
+    if (await confirm(`¿Estás seguro de eliminar el profesor ${nombre}?`)) {
       // Lógica para eliminar el profesor
-      let url=urlApi+"profesores/"+id;
-      axios.delete(url, {headers: {'Authorization': `Bearer ${this.state.token}`}})
-      .then(response => {
-        this.listarProfesores();
-        notificacion("Profesor eliminado correctamente", "success");
-      }).catch(error => {
-        //notificación de error
-        notificacion(error.response.data.message || "Error al eliminar el profesor"+ error);
-      })
+      let url = urlApi + "profesores/" + id;
+      axios.delete(url, { headers: { 'Authorization': `Bearer ${this.state.token}` } })
+        .then(response => {
+          this.listarProfesores();
+          notificacion("Profesor eliminado correctamente", "success");
+        }).catch(error => {
+          //notificación de error
+          notificacion(error.response.data.message || "Error al eliminar el profesor" + error);
+        })
     }
   }
-  
+
   modalStyle = {
     Overlay: {
       position: "fixed",
@@ -169,54 +181,86 @@ class DatosProfesores extends React.Component {
       maxWidth: "90%",
     },
   };
-  
+
   render() {
     return (
-      <div className="text-center container mt-4">
-        <Header />
-        <h1 className="display-5 fw-bold text-primary">Lista de Profesores</h1>
+      <div className="container mt-4">
+        <h1 className="mb-4">Lista de Profesores</h1>
+        <div className="table-responsive">
+          <div className="d-flex justify-content-between align-items-center mb-4 table-actions">
+            <div className="search-wrapper">
+              <i className="bi bi-search search-icon"></i>
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Busqueda por id nombre y apellido"
+                onKeyPress={this.buscarTexto}
+                style={{ textTransform: "uppercase" }}
+              />
+            </div>
 
-        <div>
-
-        <center className="mt-5">
-        <input type="text" style={{marginRight: "20px", width: "323px", textTransform: "uppercase"}} 
-        placeholder="Busqueda por id nombre y apellido" onKeyPress={this.buscarTexto}/>
-        </center>
-
-        <button type="button" className="btn btn-primary mb-3 mt-4" onClick={this.mostrarModalNuevo}>
-          <i className="bi bi-plus-circle"></i> Nuevo Registro
-        </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-nuevo"
+              onClick={this.mostrarModalNuevo}
+            >
+              <i className="bi bi-plus-circle me-2"></i> Nuevo
+            </button>
+          </div>
 
           <table className="table table-striped table-bordered table-hover">
             <thead className="table-dark">
               <tr>
-                 <th style={this.tableHeader} scope="col">ID</th>
-                <th style={this.tableHeader} scope="col">Nombre</th>
-                <th style={this.tableHeader} scope="col">Apellido</th>
-                <th style={this.tableHeader} scope="col">Telefono</th>
-                <th style={this.tableHeader} scope="col">Correo</th>
-                <th style={this.tableHeader} scope="col">Acciones</th>
+                <th scope="col">ID</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Apellido</th>
+                <th scope="col">Telefono</th>
+                <th scope="col">Correo</th>
+                
+                <th scope="col">Acciones</th>
               </tr>
             </thead>
-            <tbody>
-              {this.registros()}
-            </tbody>
+            <tbody>{this.registros()}</tbody>
           </table>
           <center>
-
-          <button type="button" className="btn btn-dark" onClick={this.PaginaAnterior}><i className="bi bi-chevron-left"></i> Anterior</button>
-          <input type="text" readOnly value={this.state.paginaActual + " - " + this.state.totalPaginas} className="form-control d-inline-block text-center mx-2" style={{width: "100px"}}/>
-          <button type="button" className="btn btn-dark" onClick={this.PaginaSiguiente}>Siguiente <i className="bi bi-chevron-right"></i></button>
-        
-        </center>
-         </div>
+            <button
+              type="button"
+              className="btn btn-dark"
+              onClick={this.PaginaAnterior}
+              disabled={this.state.paginaActual <= 1}
+            >
+              <i className="bi bi-chevron-left"></i> Anterior
+            </button>
+            <input
+              type="text"
+              readOnly
+              value={this.state.paginaActual + " - " + this.state.totalPaginas}
+              onChange={() => { }}
+              className="form-control d-inline-block text-center mx-2"
+              style={{ width: "100px" }}
+            />
+            <button
+              type="button"
+              className="btn btn-dark"
+              onClick={this.PaginaSiguiente}
+              disabled={this.state.paginaActual >= this.state.totalPaginas}
+            >
+              Siguiente <i className="bi bi-chevron-right"></i>
+            </button>
+          </center>
+        </div>
 
         {this.state.mostrarModal && (
           <div className="modal-overlay" style={this.modalStyle.Overlay}>
-            <FormularioProfesores profesoresEditar={this.state.profesoresSelect} 
-            onClose={this.cerrarModal} 
-            onGuardar={this.alGuardar}
-            notificacion={this.props.notificacion}/>
+            <div className="modal-content" style={this.modalStyle.Content}>
+              <FormularioProfesores
+                profesoresEditar={this.state.profesoresSelect}
+                onClose={this.cerrarModal}
+                onGuardar={this.alGuardar}
+                notificacion={this.props.notificacion}
+
+              />
+            </div>
           </div>
         )}
       </div>

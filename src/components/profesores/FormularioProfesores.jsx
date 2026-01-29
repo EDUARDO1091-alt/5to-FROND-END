@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { urlApi } from '../../services/apirest.js';
 import { validarSoloLetras, validarCorreo, validarPassword, validarTelefono, verificarSoloLetras, verificarCorreo, verificarTelefono } from '../../utils/validaciones.js';
-import '../../css/formularioPro.css';
 
 const FormularioProfesores = ({ profesoresEditar, onClose, onGuardar, notificacion }) => {
 
@@ -13,7 +12,7 @@ const FormularioProfesores = ({ profesoresEditar, onClose, onGuardar, notificaci
     apellido: '',
     telefono: '',
     correo: '',
-    password: ''
+    contrasena: ''
   });
 
   const [error, setError] = useState('');
@@ -27,13 +26,13 @@ const FormularioProfesores = ({ profesoresEditar, onClose, onGuardar, notificaci
         ...profesoresEditar,
         // Truco importante: SQL devuelve la password completa (ISO), pero el input type="date"
         // solo acepta el formato YYYY-MM-DD. Hacemos un split para cortarla.
-        password: ''
+        
 
       });
     } else {
       // Si no hay cliente, limpiamos el formulario (Modo CREAR)
       setForm({
-        id: '', nombre: '', apellido: '', telefono: '', correo: '', password: ''
+        id: '', nombre: '', apellido: '', telefono: '', correo: '', contrasena: ''
       });
     }
   }, [profesoresEditar]);
@@ -49,7 +48,7 @@ const FormularioProfesores = ({ profesoresEditar, onClose, onGuardar, notificaci
     } else if (name === 'correo') {
       const correoValido = validarCorreo(value);
       setForm(prev => ({ ...prev, [name]: correoValido }));
-    } else if (name === 'password') {
+    } else if (name === 'contrasena') {
       const passwordValido = validarPassword(value);
       setForm(prev => ({ ...prev, [name]: passwordValido }));
     } else if (name === 'telefono') {
@@ -94,12 +93,12 @@ const FormularioProfesores = ({ profesoresEditar, onClose, onGuardar, notificaci
 
     // Validación adicional para la contraseña (solo en modo creación)
     if (!profesoresEditar) {
-      if (form.password.length < 8) {
+      if (form.contrasena.length < 8) {
         setError('La contraseña debe tener al menos 8 caracteres');
         setLoading(false);
         return;
       }
-      if (form.password.length > 12) {
+      if (form.contrasena.length > 12) {
         setError('La contraseña debe tener máximo 12 caracteres');
         setLoading(false);
         return;
@@ -175,7 +174,7 @@ const FormularioProfesores = ({ profesoresEditar, onClose, onGuardar, notificaci
           {!profesoresEditar && (
             <div className="form-group">
               <label>Contraseña</label>
-              <input type="password" name="password" value={form.password} onChange={handleChange} required className="form-control"
+              <input type="password" name="contrasena" value={form.contrasena} onChange={handleChange} required className="form-control"
                 maxLength="12" placeholder='Ingrese la Contraseña' />
             </div>
           )}

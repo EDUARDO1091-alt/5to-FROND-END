@@ -5,6 +5,7 @@ import axios from "axios";
 import { Overlay } from "react-bootstrap";
 import FormularioCursos from "./FormularioCursos";
 import { confirm } from "../../utils/Confirmation";
+import modal from "../../css/Modal.css";
 
 
 class Datos extends React.Component {
@@ -17,7 +18,25 @@ class Datos extends React.Component {
     toltal_paginas: 0,
     mostrarModal: false,
     cursoSelecionado: null,
+    mostrarModalWin: false
   };
+
+  cambiarIdForaneo(codigo, dato) {
+        const {EditarVariable} = this.props;
+        EditarVariable(codigo, dato);
+        const {cerrarModal} = this.props;
+        cerrarModal();
+    }
+    
+  abrirModal = () => {
+    this.setState({ mostrarModalWin: true });
+  }
+
+  cerrarModalWin = () => {
+    this.setState({ mostrarModalWin: false });
+  }
+
+
 
   componentDidMount = () => {
     this.cargarDetos();
@@ -110,7 +129,7 @@ class Datos extends React.Component {
       );
     }
   };
-  
+
   eliminarCurso = async (id, nombre) => {
     const { notificacion } = this.props;
     try {
@@ -145,82 +164,146 @@ class Datos extends React.Component {
           <td>{curso.codigo}</td>
           <td>{curso.descripcion}</td>
           <td>
-            <button
-              className="btn btn-primary btn-sm me-2"
-              onClick={() => {
-                this.modificarModalEditar(curso);
-              }}
-            >
-              Editar
-            </button>
-            <button
-              className="btn btn-danger btn-sm"
-              onClick={() => {
-                this.eliminarCurso(
-                  curso.id,
-                  curso.nombre
-                );
-              }}
-            >
-              Eliminar
-            </button>
+
+            <div>
+              {this.props.NoModal === true ? (
+                <React.Fragment>
+                  <button className="btn btn-sm me-2" style={{ background: 'transparent', border: 'none' }}
+                    onClick={() => this.modificarModalEditar(curso)}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="32"
+                      height="32"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#000000"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                      <path d="M11.192 17.966c-3.242 -.28 -5.972 -2.269 -8.192 -5.966c2.4 -4 5.4 -6 9 -6c3.326 0 6.14 1.707 8.442 5.122" />
+                      <path d="M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39z" />
+                    </svg>
+                  </button>
+
+                  <button className="btn btn-sm" style={{ background: 'transparent', border: 'none', color: 'red' }}
+                    onClick={() => this.eliminarCurso(curso.id, curso.nombre)}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="32"
+                      height="32"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M20 6a1 1 0 0 1 .117 1.993l-.117 .007h-.081l-.919 11a3 3 0 0 1 -2.824 2.995l-.176 .005h-8c-1.598 0 -2.904 -1.249 -2.992 -2.75l-.005 -.167l-.923 -11.083h-.08a1 1 0 0 1 -.117 -1.993l.117 -.007h16z" />
+                      <path d="M14 2a2 2 0 0 1 2 2a1 1 0 0 1 -1.993 .117l-.007 -.117h-4l-.007 .117a1 1 0 0 1 -1.993 -.117a2 2 0 0 1 1.85 -1.995l.15 -.005h4z" />
+                    </svg>
+                  </button>
+                </React.Fragment>
+              ) : (
+                <button className="btn btn-sm" style={{ background: 'transparent', border: 'none', color: 'green' }}
+                  onClick={() => this.cambiarIdForaneo(curso.id, curso.nombre)}>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="32"
+                    height="32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#21d663ff"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5" />
+                    <path d="M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5" />
+                    <path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5" />
+                    <path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" />
+                  </svg>
+                </button>
+              )}
+
+
+
+            </div>
+
+
           </td>
         </tr>
       );
     });
   };
 
+  modalStyle = {
+    Overlay: {
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      backgroundColor: "rgba(0, 0, 0, 0.5)",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    Content: {
+      backgroundColor: "white",
+      padding: "20px",
+      borderRadius: "5px",
+      boxShadow: "0 2px 10px rgba(0, 0, 0, 0.1)",
+      width: "800px",
+      maxWidth: "90%",
+    },
+  };
+
   render() {
     return (
       <div className="container mt-4">
-        <h1 className="mb-4">Lista de curso</h1>
+        <h1 className="mb-4">Lista de cursos</h1>
         <div className="table-responsive">
-          <center>
+          <div className="d-flex justify-content-between align-items-center mb-4 table-actions">
+            <div className="search-wrapper">
+              <i className="bi bi-search search-icon"></i>
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Ingrese una cadena de busqueda"
+                onKeyPress={this.buscarTexto}
+                onChange={(e) => {
+                  this.setState({ cadena_busqueda: e.target.value });
+                }}
+              />
+            </div>
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-primary btn-nuevo"
               onClick={this.ModalNuevo}
             >
-              Nuevo registro
+              <i className="bi bi-plus-circle me-2"></i> Nuevo
             </button>
-            <input
-              type="text"
-              style={{
-                marginRight: "20px",
-                marginLeft: "20px",
-                textAlign: "center",
-                width: "20%",
-              }}
-              onKeyPress={this.buscarTexto}
-              placeholder="Ingrese una cadena de busqueda"
-              onChange={(e) => {
-                this.setState({ cadena_busqueda: e.target.value });
-              }}
-            />
+          </div>
 
-            <br />
-            <br />
-          </center>
           <table className="table table-striped table-bordered table-hover">
             <thead className="table-dark">
               <tr>
                 <th scope="col">ID</th>
                 <th scope="col">Nombre</th>
-                <th scope="col">paralelo</th>
-                <th scope="col">codigo</th>
-                <th scope="col">descripcion</th>
+                <th scope="col">Paralelo</th>
+                <th scope="col">Código</th>
+                <th scope="col">Descripción</th>
                 <th scope="col">Acciones</th>
               </tr>
             </thead>
             <tbody>{this.registros()}</tbody>
           </table>
           <center>
+
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-dark"
               onClick={this.paginaAnterior}
             >
-              Anterior
+              <i className="bi bi-chevron-left"></i> Anterior
             </button>
             <input
               type="text"
@@ -228,30 +311,35 @@ class Datos extends React.Component {
               value={
                 this.state.pagina_actual + " de " + this.state.toltal_paginas
               }
-              style={{
-                marginRight: "20px",
-                marginLeft: "20px",
-                textAlign: "center",
-                width: "120px",
-              }}
+              onChange={() => {}}
+              className="form-control d-inline-block text-center mx-2"
+              style={{ width: "100px" }}
             />
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn btn-dark"
               onClick={this.paginaSiguiente}
             >
-              Siguiente
+              Siguiente <i className="bi bi-chevron-right"></i>
             </button>
+
+
+
+
+
           </center>
         </div>
         {this.state.mostrarModal && (
-          <div className="modal-overlay" style={modalStyles.Overlay}>
-            <div className="modal-content" style={modalStyles.content}>
+          <div className="modal-overlay" style={this.modalStyle.Overlay}>
+            <div className="modal-content" style={this.modalStyle.Content}>
               <FormularioCursos
                 cursoAEditar={this.state.cursoSelecionado}
                 onClose={this.cerrarModal}
                 onGuardar={this.alGuardar}
                 notificacion={this.props.notificacion}
+                abrirModal={this.abrirModal}
+                datoForaneo={this.props.datoForaneo}
+                idForaneo={this.props.idForaneo}
               />
             </div>
           </div>
@@ -260,33 +348,6 @@ class Datos extends React.Component {
     );
   }
 }
-
-//estilos para ventana modal
-const modalStyles = {
-  Overlay: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: "rgba(164, 141, 175, 0.5)",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-
-    //width: "100%",
-    //height: "100%",
-  },
-  content: {
-    backgroundColor: "#fff",
-    padding: "20px",
-    borderRadius: "5px",
-    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
-    maxWidth: "400px",
-    width: "100%",
-    maxHeight: "90vh",
-  },
-};
 
 function Contenedor(props) {
   let navigate = useNavigate();

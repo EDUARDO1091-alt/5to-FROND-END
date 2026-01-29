@@ -1,43 +1,60 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { SoloLetras, SoloNumeros } from '../../utils/validaciones';
-const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notificacion }) => {
-  
-  // 1. Estado inicial del formulario
+import { SoloNumeros } from '../../utils/validaciones';
+const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notificacion, abrirModal, datoForaneo, idForaneo }) => {
+
   const [form, setForm] = useState({
     id: '',
     estudiante_id: '',
-    nombre_estudiante: '',
-    apellido_estudiante: '',
     curso_id: '',
     fecha: '',
     observacion: ''
   });
 
+  const [activeField, setActiveField] = useState(null); // 'estudiante' or 'curso'
+  const [displayEstudiante, setDisplayEstudiante] = useState('');
+  const [displayCurso, setDisplayCurso] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // 2. useEffect: Detectar si estamos en modo EDICIÓN
+  // 1. Cargar datos si estamos editando
   useEffect(() => {
     if (InscripcionAEditar) {
-      // Si recibimos un cliente, rellenamos el formulario
       setForm({
         ...InscripcionAEditar,
-        // Truco importante: SQL devuelve la fecha completa (ISO), pero el input type="date"
-        // solo acepta el formato YYYY-MM-DD. Hacemos un split para cortarla.
-        fecha: InscripcionAEditar.fecha 
-            ? InscripcionAEditar.fecha.split('T')[0] 
-            : ''
+        estudiante_id: InscripcionAEditar.estudiante_id || InscripcionAEditar.estudiante?.id,
+        curso_id: InscripcionAEditar.curso_id || InscripcionAEditar.curso?.id,
+        fecha: InscripcionAEditar.fecha ? InscripcionAEditar.fecha.split('T')[0] : ''
       });
+      // Set display values. Assuming InscripcionAEditar has these fields (joined from backend or similar)
+      const nombreEst = (InscripcionAEditar.nombre || '') + ' ' + (InscripcionAEditar.apellido || '');
+      // If we don't have the names, we might show ID, but let's try to show what we have.
+      setDisplayEstudiante(nombreEst.trim() !== '' ? nombreEst : InscripcionAEditar.estudiante_id);
+      setDisplayCurso(InscripcionAEditar.nombre_curso || InscripcionAEditar.descripcion || InscripcionAEditar.curso_id);
+      
     } else {
-      // Si no hay cliente, limpiamos el formulario (Modo CREAR)
       setForm({
-        id: '', estudiante_id: '', nombre_estudiante: '', apellido_estudiante: '', curso_id: '', fecha: '', observacion: ''
+        id: '', estudiante_id: '', curso_id: '', fecha: '', observacion: ''
       });
+      setDisplayEstudiante('');
+      setDisplayCurso('');
     }
   }, [InscripcionAEditar]);
 
-  // 3. Manejador de cambios en los inputs
+  // 2. Actualizar form cuando vuelve del modal (Foreign Key Selection)
+  useEffect(() => {
+    if (idForaneo && idForaneo !== "0" && activeField) {
+      if (activeField === 'estudiante') {
+        setForm(prev => ({ ...prev, estudiante_id: idForaneo }));
+        setDisplayEstudiante(datoForaneo);
+      } else if (activeField === 'curso') {
+        setForm(prev => ({ ...prev, curso_id: idForaneo }));
+        setDisplayCurso(datoForaneo);
+      }
+    }
+  }, [idForaneo, datoForaneo, activeField]);
+
+  // 3. Manejador de cambios en los inputs standard
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({
@@ -46,36 +63,21 @@ const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notif
     });
   };
 
-  
-
-  // 4. Envío del formulario (Create o Update)
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
     setLoading(true);
-    if (SoloLetras(form.nombre_estudiante) === false) {
-      notificacion('El nombre debe contener solo letras');
-      return;
-    }
-    if (SoloLetras(form.apellido_estudiante) === false) {
-      notificacion('El apellido debe contener solo letras');
-      return;
-    }
-    if (SoloNumeros(form.estudiante_id) === false) {
-      notificacion('El estudiante id debe contener solo numeros');
-      return;
-    }
-    if (SoloNumeros(form.curso_id) === false) {
-      notificacion('El curso id debe contener solo numeros');
-      return;
+    setError('');
+
+    // Validaciones básicas
+    if (!form.estudiante_id || !form.curso_id || !form.fecha) {
+        notificacion("Por favor complete todos los campos requeridos", "error");
+        setLoading(false);
+        return;
     }
 
     const token = localStorage.getItem('token');
-    
-    // Determinar si es POST (crear) o PUT (editar)
     const method = InscripcionAEditar ? 'put' : 'post';
-    // Si editamos, agregamos el ID a la URL. Si creamos, usamos la URL base.
-    const url = InscripcionAEditar 
+    const url = InscripcionAEditar
         ? `http://localhost:5000/api/Inscripciones/${InscripcionAEditar.id}`
         : 'http://localhost:5000/api/Inscripciones';
 
@@ -87,17 +89,18 @@ const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notif
         headers: { Authorization: `Bearer ${token}` }
       });
 
-      // Si todo sale bien:
       alert(InscripcionAEditar ? 'Inscripcion actualizada' : 'Inscripcion registrado');
-      onGuardar(); // Llamamos a la función del padre para recargar la tabla
-      onClose();   // Cerramos el modal
+      onGuardar(); 
+      onClose();   
 
     } catch (err) {
-      // Manejo de errores (ej: Cédula duplicada 409, Error servidor 500)
       if (err.response && err.response.data) {
-        setError(err.response.data.message || 'Error al guardar');
+         // Using setError for local display or notificacion depending on preference.
+         // Given previous code used setError but also notificacion, I'll stick to a mixed approach or standard.
+         // Previous code used 'setError'.
+         setError(err.response.data.message || 'Error al guardar');
       } else {
-        setError('Ocurrió un error inesperado');
+         setError('Ocurrió un error inesperado');
       }
     } finally {
       setLoading(false);
@@ -112,31 +115,19 @@ const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notif
 
       <form onSubmit={handleSubmit}>
         
-
         <div className="form-group">
-          <label>Estudiante id</label>
+          <label>Estudiante</label>
           <input 
-            type="text" name="estudiante_id" value={form.estudiante_id} onChange={handleChange} 
+            type="text" 
+            name="estudiante_id"  
+            value={displayEstudiante} 
+            onChange={() => {}}
+            onClick={() => { setActiveField('estudiante'); abrirModal('estudiante'); }} 
+            readOnly
             required 
+            placeholder="Seleccionar Estudiante"
             className="form-control"
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Nombre estudiante</label>
-          <input 
-            type="text" name="nombre_estudiante" value={form.nombre_estudiante} onChange={handleChange} 
-            required 
-            className="form-control"
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Apellido estudiante</label>
-          <input 
-            type="text" name="apellido_estudiante" value={form.apellido_estudiante} onChange={handleChange} 
-            required 
-            className="form-control"
+            style={{cursor: 'pointer', backgroundColor: '#fff'}}
           />
         </div>
 
@@ -150,10 +141,18 @@ const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notif
         </div>
 
         <div className="form-group">
-          <label>Curso id</label>
+          <label>Curso</label>
           <input 
-            type="text" name="curso_id" value={form.curso_id} onChange={handleChange} 
+            type="text" 
+            name="curso_id" 
+            value={displayCurso} 
+            onChange={() => {}}
+            onClick={() => { setActiveField('curso'); abrirModal('curso'); }} 
+            readOnly
+            required
+            placeholder="Seleccionar Curso"
             className="form-control"
+            style={{cursor: 'pointer', backgroundColor: '#fff'}}
           />
         </div>
 
@@ -168,7 +167,6 @@ const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notif
 
         <div className="botones-accion" style={{ marginTop: '15px' }}>
           <button type="submit" className="btn btn-primary">
-            {/* {loading ? 'Guardando...' : 'Guardar'} */}
             Guardar
           </button>
           <button type="button" onClick={onClose} className="btn btn-secondary" style={{ marginLeft: '10px' }}>
@@ -179,5 +177,4 @@ const FormularioInscripciones = ({ InscripcionAEditar, onClose, onGuardar, notif
     </div>
   );
 };
-
 export default FormularioInscripciones;

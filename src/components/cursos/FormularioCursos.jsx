@@ -8,6 +8,9 @@ const FormularioCurso = ({
   onClose,
   onGuardar,
   notificacion,
+  abrirModal,
+  datoForaneo,
+  idForaneo,
 }) => {
   // 1. Estado inicial del formulario
   const [form, setForm] = useState({
@@ -39,6 +42,16 @@ const FormularioCurso = ({
       });
     }
   }, [cursoAEditar]);
+
+  useEffect(() => {
+    // Si idForaneo tiene un valor real (no es vacío ni "0")
+    if (idForaneo && idForaneo !== "0") {
+      setForm(estadoAnterior => ({
+        ...estadoAnterior,
+        id: idForaneo // Actualizamos el ID interno del formulario
+      }));
+    }
+  }, [idForaneo]);
 
   // 3. Manejador de cambios en los inputs
   const handleChange = (e) => {

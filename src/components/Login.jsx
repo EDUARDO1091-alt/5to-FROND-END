@@ -9,7 +9,7 @@ import axios from "axios";
 class Login extends React.Component {
     state = {
         form: {
-            correo: 'kinslang8@gmail.com',
+            correo: 'kinslang83@gmail.com',
             password: '12345'
         },
         error: "",
