@@ -5,7 +5,7 @@ function Dashboard() {
   return (
     <div>
       <Header />
-      <div clssName="container text-center mt-5">
+      <div className="container text-center mt-5">
         <h1>Contenido del Dashboard</h1>
       </div>
     </div>

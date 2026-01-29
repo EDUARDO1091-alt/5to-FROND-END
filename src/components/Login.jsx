@@ -7,8 +7,8 @@ import axios from "axios";
 class Login extends React.Component {
   state = {
     form: {
-      usu_usuario: "", 
-      usu_contrasena: "",
+      usu_usuario: "Toala", 
+      usu_contrasena: "12345",
     },
     error: false,
     errorMsg: ""
