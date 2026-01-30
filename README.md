@@ -1,8 +1,8 @@
 # Educacion
 Proyecto creado en react
-Curso: Aplicacion para el servidor web
+Aplicacion para el servidor web
 Integrantes: 
-- Juan Vasquez
-- Dayana Intriago
-- Luis Loor
-- Sandro Zambrano
+- Alcivar Erik
+- Thoala
+- Anthony Farias
+- Sabando Eduardo
