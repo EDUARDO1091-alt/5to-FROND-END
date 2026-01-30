@@ -1,39 +1,62 @@
+/* Fondo oscuro con desenfoque (Glassmorphism) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6); /* Fondo oscuro */
+  backdrop-filter: blur(4px); /* Efecto borroso detrás */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050; /* Por encima de todo */
+  opacity: 0;
+  animation: fadeIn 0.3s forwards;
+}
 
-/* Estilos para el modal */
-.modal {
-    display: block; /* Mostrar el modal */
-    position: fixed;
-    /* z-index: 1; */
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    background-color: rgba(0, 0, 0, 0.5); /* Fondo semi-transparente */
-  }
-  
-  /* Estilos para el contenido del modal */
-  .contenido-modal {
-    background-color: #fefefe;
-    margin: 1% auto; /* Centrar vertical y horizontalmente */
-    padding: 20px;
-    border: 1px solid #888;
-    width: 90%; /* Ancho del contenido */
-    height: 97%;
-  }
-  
-  /* Estilos para el botón de cierre */
-  .close {
-    color: #aaaaaa;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-  }
-  
-  .close:hover,
-  .close:focus {
-    color: #000;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  
+/* Contenedor blanco del formulario */
+.modal-content {
+  background-color: #ffffff;
+  padding: 30px;
+  border-radius: 16px; /* Bordes redondeados modernos */
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  width: 600px;
+  max-width: 95%;
+  max-height: 90vh; /* Para que no se salga de pantallas pequeñas */
+  overflow-y: auto; /* Scroll si es muy alto */
+  position: relative;
+  transform: translateY(20px);
+  animation: slideUp 0.3s forwards;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Botón de cierre (la X) */
+.close {
+  color: #94a3b8;
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 1;
+  transition: color 0.2s;
+  background: none;
+  border: none;
+}
+
+.close:hover,
+.close:focus {
+  color: #ef4444; /* Rojo al pasar el mouse */
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  to { opacity: 1; transform: translateY(0); }
+}

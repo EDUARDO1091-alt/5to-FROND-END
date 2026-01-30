@@ -1,13 +1,91 @@
+/* Altura personalizada para centrar verticalmente */
+.h-custom {
+  height: calc(100vh - 70px); /* Restamos altura aprox del footer */
+  display: flex;
+  align-items: center;
+}
+
+/* Líneas separadoras del "O" */
 .divider:after,
 .divider:before {
   content: "";
   flex: 1;
   height: 1px;
-  background: #eee;
+  background: #e2e8f0; /* Color gris suave */
 }
-.h-custom {
-  height: calc(100% - 73px);
+
+.divider p {
+  color: #64748b; /* Slate 500 */
+  font-weight: 600;
 }
+
+/* Inputs más modernos (coinciden con el Dashboard) */
+.form-control-lg {
+  font-size: 1rem;
+  padding: 12px 20px;
+  border-radius: 12px; /* Bordes más redondeados */
+  border: 1px solid #cbd5e1;
+  background-color: rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
+}
+
+.form-control-lg:focus {
+  border-color: #4f46e5; /* Primary Color */
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); /* Resplandor suave */
+  background-color: #fff;
+}
+
+/* Botones flotantes de Redes Sociales */
+.btn-floating {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease, color 0.2s;
+  color: #64748b;
+}
+
+.btn-floating:hover {
+  transform: translateY(-3px);
+  color: #4f46e5;
+  box-shadow: 0 5px 15px rgba(79, 70, 229, 0.15);
+}
+
+/* Imagen de la izquierda */
+.img-fluid {
+  filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.1));
+  transition: transform 0.5s ease;
+}
+
+.img-fluid:hover {
+  transform: scale(1.02);
+}
+
+/* Enlaces */
+a.link-danger {
+  color: #f472b6 !important; /* Accent color */
+  text-decoration: none;
+  font-weight: 600;
+}
+
+a.link-danger:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  .h-custom {
+    height: 100%;
+    padding-top: 50px;
+    padding-bottom: 50px;
+  }
+}
+
 @media (max-width: 450px) {
   .h-custom {
     height: 100%;

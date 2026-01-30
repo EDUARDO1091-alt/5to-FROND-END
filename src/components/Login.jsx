@@ -1,20 +1,19 @@
 import React from "react";
-import '../css/Login.css';
-import { urlApi } from '../services/apirest';
+import '../css/Login.css'; 
+import { apiUrl } from '../services/apirest';
 import { useNavigate } from "react-router-dom";
-
-
 import axios from "axios";
 
 class Login extends React.Component {
     state = {
         form: {
-            correo: 'kinslang83@gmail.com',
-            password: '12345'
+            usu_usuario: "", 
+            usu_contrasena: ""
         },
-        error: "",
+        error: false,
         errorMsg: ""
     }
+
     manejadorOnchange = async e => {
         this.setState({
             form: {
@@ -22,19 +21,23 @@ class Login extends React.Component {
                 [e.target.name]: e.target.value
             }
         })
-        console.log(this.state.form) 
+    }
+
+    // --- NUEVA FUNCIÓN PARA CAPTURAR EL SUBMIT DEL FORMULARIO ---
+    manejadorSubmit = (e) => {
+        e.preventDefault(); // Evita que la página se recargue al dar Enter
+        this.manejadorLogin(); // Llama a tu función original
     }
 
     manejadorLogin = () => {
-        let url = urlApi + "auth/login";
-        //this.props.navigate('/Inscripciones');
-        axios
-            .post(url, this.state.form)
+        let url = apiUrl + "auth/login"; 
+        
+        axios.post(url, this.state.form)
             .then(response => {
-                if (response.data.message === "Login exitoso") {
+                if (response.data.message === "Login exitoso") { 
                     localStorage.setItem("token", response.data.token);
                     this.props.navigate('/Dashboard');
-                }else{
+                } else {
                     this.setState({
                         error: true,
                         errorMsg: response.data.message
@@ -45,21 +48,22 @@ class Login extends React.Component {
                 if(error.response){
                     this.setState({
                         error: true,
-                        errorMsg: error.response.data.message
+                        errorMsg: error.response.data.message || "Credenciales incorrectas"
                     })
-                }else if(error.request){
+                } else if(error.request){
                     this.setState({
                         error: true,
                         errorMsg: "No se puede conectar con el servidor"
                     })
-                }else{
+                } else {
                     this.setState({
                         error: true,
-                        errorMsg: error.message
+                        errorMsg: "Ocurrió un error inesperado"
                     })
                 }
             })
     }
+
     render() {
         return (
             <React.Fragment>
@@ -67,89 +71,86 @@ class Login extends React.Component {
                     <div className="container-fluid h-custom">
                         <div className="row d-flex justify-content-center align-items-center h-100">
                             <div className="col-md-9 col-lg-6 col-xl-5">
-                                <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.webp" className="img-fluid" alt="Sample image" />
+                                <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.webp" className="img-fluid" alt="Imagen de Login" />
                             </div>
                             <div className="col-md-8 col-lg-6 col-xl-4 offset-xl-1">
-                                <form>
+                                
+                                {/* --- AQUÍ EL CAMBIO: onSubmit --- */}
+                                <form onSubmit={this.manejadorSubmit}>
                                     <div className="d-flex flex-row align-items-center justify-content-center justify-content-lg-start">
-                                        <p className="lead fw-normal mb-0 me-3">Sign in with</p>
-                                        <button type="button" data-mdb-button-init data-mdb-ripple-init className="btn btn-primary btn-floating mx-1">
+                                        <p className="lead fw-normal mb-0 me-3">Iniciar sesión con</p>
+                                        <button type="button" className="btn btn-primary btn-floating mx-1">
                                             <i className="fab fa-facebook-f"></i>
                                         </button>
-
-                                        <button type="button" data-mdb-button-init data-mdb-ripple-init className="btn btn-primary btn-floating mx-1">
+                                        <button type="button" className="btn btn-primary btn-floating mx-1">
                                             <i className="fab fa-twitter"></i>
                                         </button>
-
-                                        <button type="button" data-mdb-button-init data-mdb-ripple-init className="btn btn-primary btn-floating mx-1">
+                                        <button type="button" className="btn btn-primary btn-floating mx-1">
                                             <i className="fab fa-linkedin-in"></i>
                                         </button>
                                     </div>
 
                                     <div className="divider d-flex align-items-center my-4">
-                                        <p className="text-center fw-bold mx-3 mb-0">Or</p>
+                                        <p className="text-center fw-bold mx-3 mb-0">O</p>
                                     </div>
 
-                                    <div data-mdb-input-init className="form-outline mb-4">
-                                        <input type="text" id="form3Example3" className="form-control form-control-lg" name="correo"
-                                            placeholder="Ingrese su correo" onChange={this.manejadorOnchange} />
-                                        <label className="form-label" htmlFor="form3Example3">Email address</label>
+                                    {/* Input USUARIO */}
+                                    <div className="form-outline mb-4">
+                                        <input 
+                                            type="text" 
+                                            id="usuarioInput" 
+                                            className="form-control form-control-lg" 
+                                            name="usu_usuario" 
+                                            placeholder="Ingrese su usuario" 
+                                            onChange={this.manejadorOnchange} 
+                                        />
+                                        <label className="form-label" htmlFor="usuarioInput">Usuario</label>
                                     </div>
 
-                                    <div data-mdb-input-init className="form-outline mb-3">
-                                        <input type="password" id="form3Example4" className="form-control form-control-lg" name="password"
-                                            placeholder="Ingrese su contraseña" onChange={this.manejadorOnchange} />
-                                        <label className="form-label" htmlFor="form3Example4">Password</label>
+                                    {/* Input CONTRASEÑA */}
+                                    <div className="form-outline mb-3">
+                                        <input 
+                                            type="password" 
+                                            id="passwordInput" 
+                                            className="form-control form-control-lg" 
+                                            name="usu_contrasena" 
+                                            placeholder="Ingrese su contraseña" 
+                                            onChange={this.manejadorOnchange} 
+                                        />
+                                        <label className="form-label" htmlFor="passwordInput">Contraseña</label>
                                     </div>
 
                                     <div className="d-flex justify-content-between align-items-center">
                                         <div className="form-check mb-0">
-                                            <input className="form-check-input me-2" type="checkbox" value="" id="form2Example3" />
-                                            <label className="form-check-label" htmlFor="form2Example3">
-                                                Remember me
+                                            <input className="form-check-input me-2" type="checkbox" value="" id="rememberMe" />
+                                            <label className="form-check-label" htmlFor="rememberMe">
+                                                Recordarme
                                             </label>
                                         </div>
-                                        <a href="#!" className="text-body">Forgot password?</a>
+                                        <a href="#!" className="text-body">¿Olvidaste tu contraseña?</a>
                                     </div>
 
                                     <div className="text-center text-lg-start mt-4 pt-2">
-                                        <button type="button" data-mdb-button-init data-mdb-ripple-init className="btn btn-primary btn-lg" onClick={this.manejadorLogin} >Login</button>
-                                        <p className="small fw-bold mt-2 pt-1 mb-0">Don't have an account? <a href="#!" className="link-danger">Register</a></p>
+                                        {/* --- AQUÍ EL CAMBIO: type="submit" (Quitamos onClick) --- */}
+                                        <button type="submit" className="btn btn-primary btn-lg">Ingresar</button>
+                                        
+                                        <p className="small fw-bold mt-2 pt-1 mb-0">¿No tienes cuenta? <a href="#!" className="link-danger">Registrarse</a></p>
                                     </div>
 
                                 </form>
 
-                                {
-                                    this.state.error === true && (
-                                        <div className="alert alert-danger">
-                                            {this.state.errorMsg}
-                                        </div>
-                                    )
-                                }
-
-
+                                {this.state.error && (
+                                    <div className="alert alert-danger mt-3">
+                                        {this.state.errorMsg}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
-                    <div
-                        className="d-flex flex-column flex-md-row text-center text-md-start justify-content-between py-4 px-4 px-xl-5 bg-primary">
+                    
+                    <div className="d-flex flex-column flex-md-row text-center text-md-start justify-content-between py-4 px-4 px-xl-5 bg-primary">
                         <div className="text-white mb-3 mb-md-0">
-                            Copyright © 2025. All rights reserved.
-                        </div>
-
-                        <div>
-                            <a href="#!" className="text-white me-4">
-                                <i className="fab fa-facebook-f"></i>
-                            </a>
-                            <a href="#!" className="text-white me-4">
-                                <i className="fab fa-twitter"></i>
-                            </a>
-                            <a href="#!" className="text-white me-4">
-                                <i className="fab fa-google"></i>
-                            </a>
-                            <a href="#!" className="text-white">
-                                <i className="fab fa-linkedin-in"></i>
-                            </a>
+                            Copyright © 2025. Todos los derechos reservados.
                         </div>
                     </div>
                 </section>
@@ -158,17 +159,9 @@ class Login extends React.Component {
     }
 }
 
-
-function Contenedor (props) {
- 
+function Contenedor(props) {
     let navigate = useNavigate();
     return <Login {...props} navigate={navigate} />
-    
-
-
-    
 }
-
-
 
 export default Contenedor;
